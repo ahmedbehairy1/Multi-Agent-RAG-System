@@ -151,12 +151,61 @@ Bot: Table booked for Customer at Downtown on tomorrow at 8 PM.
 
 ---
 
+## 🧩 Architecture Diagram
+
+```text
+                ┌────────────────────┐
+                │      User Query     │
+                └─────────┬──────────┘
+                          │
+                          ▼
+               ┌──────────────────────┐
+               │   Orchestrator       │
+               │ - Intent Detection   │
+               │ - Memory Handling    │
+               │ - Routing            │
+               └───────┬───────┬──────┘
+                       │       │
+          ┌────────────┘       └────────────┐
+          ▼                                  ▼
+ ┌───────────────────┐            ┌────────────────────┐
+ │   RAG Agent       │            │ Operations Agent   │
+ │ - FAISS Search    │            │ - Tools (Booking)  │
+ │ - Context Filter  │            │ - Availability     │
+ └─────────┬─────────┘            └─────────┬──────────┘
+           ▼                                ▼
+   ┌────────────────────────────────────────────┐
+   │              Response to User              │
+   └────────────────────────────────────────────┘
+```
+
+---
+
 ## 📌 Assumptions
 
 * Booking data is static (no real database)
 * Tools simulate backend behavior
 * No real-time availability check
-* Memory is session-based only (not persistent)
+* Memory is session-based only (not persistent across restarts)
+* Vector database is pre-built locally using FAISS
+
+---
+
+## 🧠 Why FAISS + MiniLM?
+
+* FAISS is used because it is lightweight, fast, and works well for local similarity search without needing external services.
+* MiniLM-L6-v2 is used because it provides a good balance between speed and embedding quality.
+* This combination allows the system to run efficiently on a local machine without GPU dependency.
+
+---
+
+## ⚙️ Why rule-based LLM-free approach?
+
+* The system focuses on deterministic and reliable responses
+* Avoids hallucinations caused by generative models
+* Keeps control inside the orchestrator and RAG layer
+* Reduces cost and dependency on external APIs (OpenAI / Gemini)
+* Suitable for production-style backend systems where accuracy is more important than creativity
 
 ---
 
